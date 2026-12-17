@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Nutrition &amp; Water Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       THEME TOKENS: Iron Mane (Crimson, Gold & Charcoal) vs. Purr & Sparkle
+       ========================================================================= */
+    :root {
+      --bg-page: #111215;
+      --bg-card: #1b1d22;
+      --bg-surface: #252830;
+      --text-primary: #f9fafb;
+      --text-secondary: #d4b46a;
+      --accent: #dc2626;
+      --accent-gold: #f59e0b;
+      --accent-soft: rgba(220, 38, 38, 0.16);
+      --border-subtle: rgba(245, 158, 11, 0.28);
+      --btn-text: #ffffff;
+      --bar-track: rgba(255, 255, 255, 0.08);
+    }
+
+    body.theme-purr {
+      --bg-page: #fffaf7;
+      --bg-card: #ffffff;
+      --bg-surface: #fff1f5;
+      --text-primary: #4a2538;
+      --text-secondary: #9d5c78;
+      --accent: #e16d96;
+      --accent-gold: #f4a3bd;
+      --accent-soft: rgba(225, 109, 150, 0.15);
+      --border-subtle: rgba(244, 163, 189, 0.42);
+      --btn-text: #ffffff;
+      --bar-track: rgba(225, 109, 150, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .app-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.28);
+      position: relative;
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .surface-tile {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-gold));
+      color: var(--btn-text);
+      transition: transform 0.12s ease, filter 0.18s ease;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    .btn-tile:active {
+      transform: scale(0.97);
+    }
+
+    .progress-track {
+      background-color: var(--bar-track);
+      overflow: hidden;
+      border-radius: 9999px;
+      height: 6px;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-gold));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth water fill transition inside thirsty lion / cat */
+    .water-fill-transition {
+      transition: y 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Happy dance animation when daily water goal is reached */
+    @keyframes mascotHappyDance {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translateY(-7px) rotate(-7deg) scale(1.05);
+      }
+      40% {
+        transform: translateY(0px) rotate(6deg) scale(1.03);
+      }
+      60% {
+        transform: translateY(-8px) rotate(7deg) scale(1.06);
+      }
+      80% {
+        transform: translateY(-2px) rotate(-5deg) scale(1.03);
+      }
+    }
+
+    .mascot-dancing {
+      animation: mascotHappyDance 0.85s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    /* Confetti burst animation */
+    @keyframes confettiDrop {
+      0% {
+        transform: translate3d(0, -14px, 0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift, 0px), 175px, 0) rotate(var(--spin, 540deg));
+        opacity: 0;
+      }
+    }
+
+    .confetti-bit {
+      position: absolute;
+      top: -8px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiDrop var(--dur, 1.35s) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <main class="w-full max-w-xl mx-auto px-3.5 py-5 space-y-4">
+    <!-- =====================================================================
+         1. TOP HEADER: Single Theme Toggle + Collapsible Targets Settings
+         ===================================================================== -->
+    <header class="app-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <p id="dateSubtitle" class="text-xs font-semibold truncate" style="color: var(--text-secondary);">
+            Loading today's date...
+          </p>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight">
+            Nutrition &amp; Hydration Log
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Centralized Single Theme Toggle Button -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="btn-tile surface-tile px-3 py-2 rounded-2xl text-xs font-extrabold cursor-pointer"
+            aria-label="Toggle between Iron Mane and Purr & Sparkle themes"
+          >
+            🦁 Iron Mane
+          </button>
+
+          <!-- Collapsible Targets Settings Button -->
+          <button
